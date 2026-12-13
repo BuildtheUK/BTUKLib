@@ -2,16 +2,25 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>net.bteuk</groupId>
-        <artifactId>BTEUKLib</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <groupId>org.btuk</groupId>
+        <artifactId>BTUKLib</artifactId>
+        <version>1.1.0-SNAPSHOT</version>
     </parent>
 
-    <groupId>net.bteuk.minecraft</groupId>
+    <groupId>org.btuk.minecraft</groupId>
     <artifactId>Minecraft</artifactId>
     <name>Minecraft</name>
 
     <dependencies>
+        <dependency>
+            <groupId>org.btuk.outlines</groupId>
+            <artifactId>Outlines</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.btuk.holograms</groupId>
+            <artifactId>Holograms</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>

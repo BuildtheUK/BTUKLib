@@ -2,12 +2,12 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>net.bteuk</groupId>
-        <artifactId>BTEUKLib</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
+        <groupId>org.btuk</groupId>
+        <artifactId>BTUKLib</artifactId>
+        <version>1.1.0-SNAPSHOT</version>
     </parent>
 
-    <groupId>net.bteuk.geography</groupId>
+    <groupId>org.btuk.geography</groupId>
     <artifactId>Geography</artifactId>
     <name>Geography</name>
 
@@ -15,6 +15,12 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>
