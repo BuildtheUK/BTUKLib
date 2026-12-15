@@ -9,25 +9,38 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * Generic configuration manager, capable of managing the lifecycle of the default config or other config as located in
+ * the plugin's resources.
+ */
 @Log
 public class PluginConfig {
 
     private static final String CONFIG_VERSION_KEY = "version";
 
-    private static final String CONFIG_FILE_NAME = "config.yml";
+    private final String CONFIG_FILE_NAME;
 
-    private final JavaPlugin instance;
+    private final boolean DEFAULT_CONFIG;
+
+    private final File CONFIG_FILE;
+
+    private final JavaPlugin plugin;
 
     private FileConfiguration config;
 
     private final Map<String, Object> configValues = new HashMap<>();
 
-    public PluginConfig(JavaPlugin instance) {
-        this.instance = instance;
-        this.config = instance.getConfig();
+    public PluginConfig(JavaPlugin plugin, String configFileName) {
+        this.plugin = plugin;
+        this.CONFIG_FILE_NAME = configFileName;
+        this.CONFIG_FILE = new File(plugin.getDataFolder(), CONFIG_FILE_NAME);
+        DEFAULT_CONFIG = configFileName.equalsIgnoreCase("config.yml");
         reload();
     }
 
+    /**
+     * Updates the config file to the latest version of the plugin's config file and reloads the values.
+     */
     public void reload() {
         this.configValues.clear();
         updateConfig();
@@ -63,60 +76,81 @@ public class PluginConfig {
         configValues.putAll(config.getValues(true));
     }
 
+    /**
+     * Updates the config file to the latest version of the plugin's config file.
+     * <p></p>
+     * <p>Firstly, reads all configuration values from the current config.</p>
+     * <p>Secondly, deletes the existing file, and then adds the new file from the plugin.</p>
+     * <p>Thirdly, loads the config from the file and replaces any values from the old value set into the new one.</p>
+     * <p>Finally, saves the config.</p>
+     */
     private void updateConfig() {
-        String configVersion = getConfigVersion();
-        String latestConfigVersion = getLatestConfigVersion();
+        // Load the current config if available
+        FileConfiguration currentConfig = ConfigUtils.loadYamlConfig(CONFIG_FILE);
 
-        if (latestConfigVersion == null) {
-            log.severe("The plugin config is invalid, can't update the config!");
-            return;
+        if (currentConfig == null) {
+            // If not there, create the config file and read it
+            log.info("The config doesn't currently exist, creating config!");
+
+            generateConfigFile();
+            reloadConfigFromFile();
         }
+        else {
+            // 0) Read the current and target version
+            String configVersion = getConfigVersion();
+            String latestConfigVersion = getLatestConfigVersion();
 
-        if (configVersion != null && configVersion.equals(latestConfigVersion)) {
-            log.info("The config is up to date!");
-            return;
-        }
-
-        log.info("The config version is not equal the latest version, updating config!");
-
-        // Get the config values from the current file.
-        Map<String, Object> values = config.getValues(true);
-
-        // Generate a new config file from the default config.
-        // Copy any values that can be reused.
-        // Delete the current config and set the new one.
-        File configFile = new File(instance.getDataFolder(), CONFIG_FILE_NAME);
-
-        if (!configFile.delete()) {
-            // Something went wrong.
-            log.warning("The config file could not be cleared, updating config failed!");
-            return;
-        }
-
-        // Copy the default config and get it.
-        instance.saveDefaultConfig();
-        instance.reloadConfig();
-        config = instance.getConfig();
-
-        // Replace any values from the previous config.
-        for (Map.Entry<String, Object> value : values.entrySet()) {
-            if (config.contains(value.getKey())) {
-                // Check if this is a configuration section, if true, skip.
-                if (config.isConfigurationSection(value.getKey())) {
-                    continue;
-                }
-
-                // Skip the version since that needs to be the latest value.
-                if (value.getKey().equals(CONFIG_VERSION_KEY)) {
-                    continue;
-                }
-                config.set(value.getKey(), value.getValue());
+            if (latestConfigVersion == null) {
+                log.severe("The plugin config is invalid, can't update the config!");
+                return;
             }
+
+            if (configVersion != null && configVersion.equals(latestConfigVersion)) {
+                log.info("The config is up to date!");
+                return;
+            }
+            log.info("The config version is not equal the latest version, updating config!");
+
+            // 1) Read all configuration values from the current config
+            Map<String, Object> originalValues = config.getValues(true);
+
+            // 2) Delete the existing file, and then generates the new file from the plugin
+            if (!CONFIG_FILE.delete()) {
+                // Something went wrong.
+                log.warning("The config file could not be cleared, updating config failed!");
+                return;
+            }
+
+            // Save the plugin's resource into the data folder
+            generateConfigFile();
+
+            // 3) Load the config from the file and replaces any values from the old value set into the new one
+            reloadConfigFromFile();
+
+            // Replace any values from the previous config.
+            for (Map.Entry<String, Object> originalValue : originalValues.entrySet()) {
+                if (config.contains(originalValue.getKey())) {
+                    // Skip any config sections
+                    if (config.isConfigurationSection(originalValue.getKey())) {
+                        continue;
+                    }
+
+                    // Skip the version since that needs to be the latest value.
+                    if (originalValue.getKey().equals(CONFIG_VERSION_KEY)) {
+                        continue;
+                    }
+                    config.set(originalValue.getKey(), originalValue.getValue());
+                }
+            }
+
+            // 4) Save the data into the file
+            saveConfig();
+
+            // Reload config in order to update the defaults with the correct data
+            reloadConfigFromFile();
+            log.info("Updated config to version " + latestConfigVersion);
         }
 
-        instance.saveConfig();
-        config = instance.getConfig();
-        log.info("Updated config to version " + latestConfigVersion);
     }
 
     private String getConfigVersion() {
@@ -126,5 +160,43 @@ public class PluginConfig {
     // Get latest config version.
     private String getLatestConfigVersion() {
         return Objects.requireNonNull(config.getDefaults()).getString(CONFIG_VERSION_KEY);
+    }
+
+    /**
+     * Saves a given config file from the plugin's resources to the plugin's data folder if the given file does not exist there already.
+     * <p>If it is concerned with the default config.yml, uses the default bukkit implementation to do the activity.</p>
+     */
+    private void generateConfigFile() {
+        if (DEFAULT_CONFIG)
+            plugin.saveDefaultConfig();
+        else
+            ConfigUtils.generateConfig(plugin, CONFIG_FILE_NAME);
+    }
+
+    /**
+     * Reloads the config from the file and updates the config member of this object to be the loaded config.
+     * <p>If it is concerned with the default config.yml, uses the default bukkit implementation to do the activity
+     * which includes updating the plugin's instance of the default config.</p>
+     */
+    private void reloadConfigFromFile() {
+        if (DEFAULT_CONFIG) {
+            plugin.reloadConfig();
+            this.config = plugin.getConfig();
+        }
+        else
+            this.config = ConfigUtils.loadYamlConfig(CONFIG_FILE);
+    }
+
+    /**
+     * Saves the config to the config file.
+     * <p>If it is concerned with the default config.yml, uses the default bukkit implementation to do the activity
+     * which includes updating the plugin's instance of the default config.</p>
+     */
+
+    private void saveConfig() {
+        if (DEFAULT_CONFIG)
+            plugin.saveConfig();
+        else
+            ConfigUtils.saveConfig(config, CONFIG_FILE);
     }
 }

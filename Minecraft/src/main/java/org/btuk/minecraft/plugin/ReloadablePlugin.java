@@ -10,11 +10,11 @@ import org.btuk.minecraft.config.PluginConfig;
 public abstract class ReloadablePlugin extends JavaPlugin {
 
     @Getter
-    private PluginConfig pluginConfig;
+    private PluginConfig mainConfig;
 
     @Override
     public void onEnable() {
-        this.pluginConfig = new PluginConfig(this);
+        this.mainConfig = new PluginConfig(this, "config.yml");
 
         CommandManager commandManager = new CommandManager(this);
         commandManager.registerCommand(getReloadCommand());
@@ -33,8 +33,8 @@ public abstract class ReloadablePlugin extends JavaPlugin {
      * Reloads the config.
      */
     public void reload() {
-        if (pluginConfig != null) {
-            this.pluginConfig.reload();
+        if (mainConfig != null) {
+            this.mainConfig.reload();
         }
     }
 
