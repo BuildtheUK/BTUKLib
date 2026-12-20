@@ -185,7 +185,7 @@ public class PluginConfig {
         if (DEFAULT_CONFIG) {
             plugin.reloadConfig();
         }
-        this.config = ConfigUtils.loadYamlConfig(CONFIG_FILE);
+        this.config = ConfigUtils.loadYamlConfig(plugin, CONFIG_FILE_NAME);
     }
 
     /**

@@ -7,6 +7,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.logging.Level;
 
 /**
@@ -18,37 +21,31 @@ public class ConfigUtils {
     /**
      * Saves a given config file from the plugin's resources to the plugin's data folder if the given file does not exist there already.
      * @param plugin An instance of the plugin for which this config is of
-     * @param filename The filename, or path to the file relative to the plugin's data folder
+     * @param resourcePath The filename of the resource, or path to the file relative to the plugin's data folder
      */
-    public static void generateConfig(JavaPlugin plugin, String filename) {
-        File file = new File(plugin.getDataFolder(), filename);
+    public static void generateConfig(JavaPlugin plugin, String resourcePath) {
+        File file = new File(plugin.getDataFolder(), resourcePath);
         if (!file.exists()) {
-            plugin.saveResource(filename, false);
+            plugin.saveResource(resourcePath, false);
         }
     }
 
     /**
      * Loads a Yaml config file from the plugin's data folder and returns a FileConfiguration object for that config.
      * @param plugin An instance of the plugin for which this config is of
-     * @param filename The filename, or path to the file relative to the plugin's data folder
+     * @param resourcePath The filename of the resource, or path to the file relative to the plugin's data folder
      * @return A FileConfiguration object for the given Yaml config, or null if the file does not exist.
      */
-    public static FileConfiguration loadYamlConfig(JavaPlugin plugin, String filename) {
-        return YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), filename));
-    }
-
-    /**
-     * Loads a Yaml config file from the plugin's data folder and returns a FileConfiguration object for that config.
-     * @param configFile The file to load.
-     * @return A FileConfiguration object for the given Yaml config, or null if the file does not exist.
-     */
-    public static FileConfiguration loadYamlConfig(File configFile) {
-        if (configFile.exists()) {
-            FileConfiguration config = YamlConfiguration.loadConfiguration(configFile);
-            config.setDefaults(YamlConfiguration.loadConfiguration(configFile));
-            return config;
+    public static FileConfiguration loadYamlConfig(JavaPlugin plugin, String resourcePath) {
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), resourcePath));
+        
+        InputStream defConfigStream = plugin.getResource(resourcePath);
+        if (defConfigStream == null) {
+            return null;
         }
-        return null;
+
+        config.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(defConfigStream, StandardCharsets.UTF_8)));
+        return config;
     }
 
     /**
