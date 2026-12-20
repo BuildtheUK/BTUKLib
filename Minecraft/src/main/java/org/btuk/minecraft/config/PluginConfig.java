@@ -101,7 +101,7 @@ public class PluginConfig {
             String latestConfigVersion = getLatestConfigVersion();
 
             if (latestConfigVersion == null) {
-                log.severe("The plugin config is invalid, can't update the config!");
+                log.severe("The plugin config in resources has no version, can't update the config!");
                 return;
             }
 
