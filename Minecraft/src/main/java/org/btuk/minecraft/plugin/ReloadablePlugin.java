@@ -1,11 +1,13 @@
 package org.btuk.minecraft.plugin;
 
 import lombok.Getter;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import org.btuk.minecraft.commands.CommandManager;
 import org.btuk.minecraft.commands.ReloadCommand;
 import org.btuk.minecraft.config.PluginConfig;
+import org.jetbrains.annotations.NotNull;
 
 public abstract class ReloadablePlugin extends JavaPlugin {
 
@@ -36,6 +38,11 @@ public abstract class ReloadablePlugin extends JavaPlugin {
         if (mainConfig != null) {
             this.mainConfig.reload();
         }
+    }
+
+    @Override @Deprecated(since = "1.2.0 of BTUKLib")
+    public @NotNull FileConfiguration getConfig() throws IllegalCallerException {
+        throw new IllegalCallerException("You should use the custom config mechanism");
     }
 
     /**
