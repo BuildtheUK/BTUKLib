@@ -157,8 +157,7 @@ public class PluginConfig {
     }
 
     private String getConfigVersion() {
-        config.getString(CONFIG_VERSION_KEY, null);
-        return config.getString(CONFIG_VERSION_KEY);
+        return config.getString(CONFIG_VERSION_KEY, null);
     }
 
     // Get latest config version.
