@@ -86,9 +86,9 @@ public class PluginConfig {
      */
     private void updateConfig() {
         // Load the current config if available
-        FileConfiguration currentConfig = ConfigUtils.loadYamlConfig(CONFIG_FILE);
+        reloadConfigFromFile();
 
-        if (currentConfig == null) {
+        if (this.config == null) {
             // If not there, create the config file and read it
             log.info("The config doesn't currently exist, creating config!");
 
@@ -109,7 +109,10 @@ public class PluginConfig {
                 log.info("The config is up to date!");
                 return;
             }
-            log.info("The config version is not equal the latest version, updating config!");
+            if (configVersion == null)
+                log.info("The config version is not present in the current file, updating config!");
+            else
+                log.info("The config version is not equal the latest version, updating config!");
 
             // 1) Read all configuration values from the current config
             Map<String, Object> originalValues = config.getValues(true);
