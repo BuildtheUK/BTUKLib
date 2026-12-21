@@ -6,6 +6,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -18,20 +19,23 @@ public class PluginConfig {
 
     private static final String CONFIG_VERSION_KEY = "version";
 
+    private final JavaPlugin plugin;
+
+    private final List<FieldMigration> fieldMigrations;
+
     private final String CONFIG_FILE_NAME;
 
     private final boolean DEFAULT_CONFIG;
 
     private final File CONFIG_FILE;
 
-    private final JavaPlugin plugin;
-
     private FileConfiguration config;
 
     private final Map<String, Object> configValues = new HashMap<>();
 
-    public PluginConfig(JavaPlugin plugin, String configFileName) {
+    public PluginConfig(JavaPlugin plugin, List<FieldMigration> migrationList, String configFileName) {
         this.plugin = plugin;
+        this.fieldMigrations = migrationList;
         this.CONFIG_FILE_NAME = configFileName;
         this.CONFIG_FILE = new File(plugin.getDataFolder(), CONFIG_FILE_NAME);
         DEFAULT_CONFIG = configFileName.equalsIgnoreCase("config.yml");
@@ -117,7 +121,10 @@ public class PluginConfig {
             // 1) Read all configuration values from the current config
             Map<String, Object> originalValues = config.getValues(true);
 
-            // 2) Delete the existing file, and then generates the new file from the plugin
+            // 2 Migrate the values if necessary.
+            migrateConfig(originalValues, ConfigVersion.parse(configVersion), ConfigVersion.parse(latestConfigVersion));
+
+            // 3 ) Delete the existing file, and then generate the new file from the plugin
             if (!CONFIG_FILE.delete()) {
                 // Something went wrong.
                 log.warning("The config file could not be cleared, updating config failed!");
@@ -162,6 +169,29 @@ public class PluginConfig {
     // Get latest config version.
     private String getLatestConfigVersion() {
         return Objects.requireNonNull(config.getDefaults()).getString(CONFIG_VERSION_KEY);
+    }
+
+    /**
+     * Migrates configuration values based on defined migration rules.
+     *
+     * @param values          the current configuration values
+     * @param previousVersion the version of the config before the update
+     * @param currentVersion  the version of the config after the update
+     */
+    private void migrateConfig(Map<String, Object> values, ConfigVersion previousVersion, ConfigVersion currentVersion) {
+        for (FieldMigration migration : fieldMigrations) {
+            // Check if the migration should be executed.
+            // The migration is executed if the previous version is before the migration version,
+            // and the current version is at or after the migration version.
+            if (previousVersion.compareTo(migration.version()) < 0 && currentVersion.compareTo(migration.version()) >= 0) {
+                // If the old key exists, migrate it to the new key.
+                if (values.containsKey(migration.oldKey())) {
+                    Object value = values.remove(migration.oldKey());
+                    values.put(migration.newKey(), value);
+                    log.info("Migrated config key '" + migration.oldKey() + "' to '" + migration.newKey() + "' (migration version " + migration.version() + ")");
+                }
+            }
+        }
     }
 
     /**

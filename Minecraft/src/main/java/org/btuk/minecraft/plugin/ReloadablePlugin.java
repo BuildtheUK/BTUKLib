@@ -1,6 +1,7 @@
 package org.btuk.minecraft.plugin;
 
 import lombok.Getter;
+import org.btuk.minecraft.config.FieldMigration;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -9,14 +10,22 @@ import org.btuk.minecraft.commands.ReloadCommand;
 import org.btuk.minecraft.config.PluginConfig;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public abstract class ReloadablePlugin extends JavaPlugin {
 
     @Getter
     private PluginConfig mainConfig;
 
+    private final List<FieldMigration> mainConfigFieldMigrations;
+
+    protected ReloadablePlugin(List<FieldMigration> mainConfigFieldMigrations) {
+        this.mainConfigFieldMigrations = mainConfigFieldMigrations;
+    }
+
     @Override
     public void onEnable() {
-        this.mainConfig = new PluginConfig(this, "config.yml");
+        this.mainConfig = new PluginConfig(this, mainConfigFieldMigrations, "config.yml");
 
         CommandManager commandManager = new CommandManager(this);
         commandManager.registerCommand(getReloadCommand());
