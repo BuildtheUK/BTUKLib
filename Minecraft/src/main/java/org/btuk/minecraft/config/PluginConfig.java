@@ -147,13 +147,12 @@ public class PluginConfig {
             }
 
             // 4) Save the data into the file
-            saveConfig();
+            ConfigUtils.saveConfig(config, CONFIG_FILE);
 
             // Reload config in order to update the defaults with the correct data
             reloadConfigFromFile();
             log.info("Updated config to version " + latestConfigVersion);
         }
-
     }
 
     private String getConfigVersion() {
@@ -186,18 +185,5 @@ public class PluginConfig {
             plugin.reloadConfig();
         }
         this.config = ConfigUtils.loadYamlConfig(plugin, CONFIG_FILE_NAME);
-    }
-
-    /**
-     * Saves the config to the config file.
-     * <p>If it is concerned with the default config.yml, uses the default bukkit implementation to do the activity
-     * which includes updating the plugin's instance of the default config.</p>
-     */
-
-    private void saveConfig() {
-        if (DEFAULT_CONFIG)
-            plugin.saveConfig();
-        else
-            ConfigUtils.saveConfig(config, CONFIG_FILE);
     }
 }
