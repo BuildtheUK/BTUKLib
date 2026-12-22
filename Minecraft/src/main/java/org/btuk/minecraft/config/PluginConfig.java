@@ -78,6 +78,14 @@ public class PluginConfig {
             );
         }
 
+        if (type == Long.class && value instanceof Integer) {
+            return type.cast(((Integer) value).longValue());
+        }
+
+        if (type == Double.class && value instanceof Float) {
+            return type.cast(((Float) value).doubleValue());
+        }
+
         return type.cast(value);
     }
 
@@ -92,8 +100,16 @@ public class PluginConfig {
     public <T> T get(String key, Class<T> type, T defaultValue) {
         Object value = configValues.getOrDefault(key, defaultValue);
 
-        if (!type.isInstance(value)) {
+        if (!type.isInstance(value) &&!(type == Long.class && value instanceof Integer) &&!(type == Double.class && value instanceof Float)) {
             return defaultValue;
+        }
+
+        if (type == Long.class && value instanceof Integer) {
+            return type.cast(((Integer) value).longValue());
+        }
+
+        if (type == Double.class && value instanceof Float) {
+            return type.cast(((Float) value).doubleValue());
         }
 
         return type.cast(value);
