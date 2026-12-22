@@ -4,7 +4,7 @@
     <parent>
         <groupId>org.btuk</groupId>
         <artifactId>BTUKLib</artifactId>
-        <version>1.2.0-SNAPSHOT</version>
+        <version>1.2.1-SNAPSHOT</version>
     </parent>
 
     <groupId>org.btuk.minecraft</groupId>

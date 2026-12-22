@@ -70,7 +70,9 @@ public class PluginConfig {
             return null;
         }
 
-        if (!type.isInstance(value)) {
+        // Check that the type of the value matches the expected type,
+        // or where the expected type is Long or Double, is an Integer or Float respectively.
+        if (!type.isInstance(value) &&!(type == Long.class && value instanceof Integer) &&!(type == Double.class && value instanceof Float)) {
             throw new IllegalArgumentException(
                 "Config value '" + key + "' is " + value.getClass().getSimpleName() + ", expected " + type.getSimpleName()
             );
