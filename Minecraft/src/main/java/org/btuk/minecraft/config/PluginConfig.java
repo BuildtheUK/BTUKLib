@@ -11,26 +11,33 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Generic configuration manager, capable of managing the lifecycle of the default config or other config as located in
- * the plugin's resources.
+ * Generic configuration manager for a given config which it represents,
+ * capable of managing the lifecycle of the default config or other config as located in the plugin's resources.
  */
 @Log
 public class PluginConfig {
 
+    /** The key of the config field which holds the config version */
     private static final String CONFIG_VERSION_KEY = "version";
 
+    /** A reference to the plugin which this config is for */
     private final JavaPlugin plugin;
 
     private final List<FieldMigration> fieldMigrations;
 
+    /** The name of the config file as in the resources folder and plugin data folder */
     private final String CONFIG_FILE_NAME;
 
+    /** Whether this config is the default config, 'config.yml' */
     private final boolean DEFAULT_CONFIG;
 
+    /** A file representing the config file in the plugin's data folder */
     private final File CONFIG_FILE;
 
+    /** A FileConfiguration representing the config */
     private FileConfiguration config;
 
+    /** An internal hash map which contains all of the configuration values */
     private final Map<String, Object> configValues = new HashMap<>();
 
     public PluginConfig(JavaPlugin plugin, List<FieldMigration> migrationList, String configFileName) {
@@ -51,6 +58,12 @@ public class PluginConfig {
         loadConfig();
     }
 
+    /**
+     * Returns the value associated with the given key, or null if a kvp does not exist in the map for the given key.
+     * @param key The key of the config value to fetch
+     * @param type The type of the config value
+     * @return The config value, or null.
+     */
     public <T> T get(String key, Class<T> type) {
         Object value = configValues.get(key);
         if (value == null) {
@@ -66,6 +79,14 @@ public class PluginConfig {
         return type.cast(value);
     }
 
+    /**
+     * Returns the value associated with the given key,
+     * or the given default if a kvp does not exist in the map for the given key.
+     * @param key The key of the config value to fetch
+     * @param type The type of the config value
+     * @param defaultValue The value to return if a kvp does not exist in the map for the given key.
+     * @return The config value, or the default.
+     */
     public <T> T get(String key, Class<T> type, T defaultValue) {
         Object value = configValues.getOrDefault(key, defaultValue);
 
@@ -166,13 +187,13 @@ public class PluginConfig {
         return config.getString(CONFIG_VERSION_KEY, null);
     }
 
-    // Get latest config version.
+    // Get the config version as in the plugin's resources..
     private String getLatestConfigVersion() {
         return Objects.requireNonNull(config.getDefaults()).getString(CONFIG_VERSION_KEY);
     }
 
     /**
-     * Migrates configuration values based on defined migration rules.
+     * Migrates configuration values based on defined migration rules and the supplied map of field name changes.
      *
      * @param values          the current configuration values
      * @param previousVersion the version of the config before the update
@@ -207,8 +228,8 @@ public class PluginConfig {
 
     /**
      * Reloads the config from the file and updates the config member of this object to be the loaded config.
-     * <p>If it is concerned with the default config.yml, uses the default bukkit implementation to do the activity
-     * which includes updating the plugin's instance of the default config.</p>
+     * <p>If it is concerned with the default config.yml, additionally uses the default bukkit implementation to
+     * update the plugin's internal record of config.yml.</p>
      */
     private void reloadConfigFromFile() {
         if (DEFAULT_CONFIG) {

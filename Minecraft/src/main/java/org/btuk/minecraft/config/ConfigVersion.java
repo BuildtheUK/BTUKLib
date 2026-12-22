@@ -40,6 +40,11 @@ public record ConfigVersion(int major, int minor, int patch) implements Comparab
         }
     }
 
+    /**
+     * Compares this config version (A) to another config version (B) and returns 1 if this version (A) is greater,
+     * 0 if they are the same, or -1 if this version (A) is less than the one being compared to (B)
+     * @param o the object to compare this config version to (B).
+     */
     @Override
     public int compareTo(ConfigVersion o) {
         if (this.major != o.major) {
