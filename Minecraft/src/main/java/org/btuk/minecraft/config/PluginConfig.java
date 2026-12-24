@@ -1,6 +1,7 @@
 package org.btuk.minecraft.config;
 
 import lombok.extern.java.Log;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -9,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Generic configuration manager for a given config which it represents,
@@ -173,14 +175,18 @@ public class PluginConfig {
             // Save the plugin's resource into the data folder
             generateConfigFile();
 
+            // Get the keys from the default config to know which values to migrate. We do this to recognise null-valued keys as real keys, which bukkit doesn't do.
+            Set<String> defaultConfigKeys = ConfigUtils.loadDefaultConfigKeys(plugin, CONFIG_FILE_NAME);
+
             // 3) Load the config from the file and replaces any values from the old value set into the new one
             reloadConfigFromFile();
 
             // Replace any values from the previous config.
             for (Map.Entry<String, Object> originalValue : originalValues.entrySet()) {
-                if (config.contains(originalValue.getKey())) {
-                    // Skip any config sections
-                    if (config.isConfigurationSection(originalValue.getKey())) {
+                if (defaultConfigKeys.contains(originalValue.getKey())) {
+                    // Skip any config sections which were either config sections in the old config or the new config
+                    if (originalValue.getValue() instanceof ConfigurationSection
+                            || config.isConfigurationSection(originalValue.getKey())) {
                         continue;
                     }
 
@@ -189,6 +195,9 @@ public class PluginConfig {
                         continue;
                     }
                     config.set(originalValue.getKey(), originalValue.getValue());
+                }
+                else {
+                    log.info("The config key '" + originalValue.getKey() + "' from the old config is not present in the latest config, skipping it!");
                 }
             }
 
