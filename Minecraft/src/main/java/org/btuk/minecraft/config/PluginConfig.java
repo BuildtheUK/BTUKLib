@@ -72,21 +72,21 @@ public class PluginConfig {
 
         // Check that the type of the value matches the expected type,
         // or where the expected type is Long or Double, is an Integer or Float respectively.
-        if (!type.isInstance(value) &&!(type == Long.class && value instanceof Integer) &&!(type == Double.class && value instanceof Float)) {
+        if (!type.isInstance(value) &&!(
+                (type == Long.class || type == Integer.class || type == Double.class || type == Float.class)
+                        && value instanceof Number)) {
             throw new IllegalArgumentException(
                 "Config value '" + key + "' is " + value.getClass().getSimpleName() + ", expected " + type.getSimpleName()
             );
         }
 
-        if (type == Long.class && value instanceof Integer) {
-            return type.cast(((Integer) value).longValue());
-        }
-
-        if (type == Double.class && value instanceof Float) {
-            return type.cast(((Float) value).doubleValue());
-        }
-
-        return type.cast(value);
+        return switch (value) {
+            case Number number when type == Long.class ->  type.cast(number.longValue());
+            case Number number when type == Integer.class -> type.cast(number.intValue());
+            case Number number when type == Double.class -> type.cast(number.doubleValue());
+            case Number number when type == Float.class -> type.cast(number.floatValue());
+            default -> type.cast(value);
+        };
     }
 
     /**
@@ -100,19 +100,19 @@ public class PluginConfig {
     public <T> T get(String key, Class<T> type, T defaultValue) {
         Object value = configValues.getOrDefault(key, defaultValue);
 
-        if (!type.isInstance(value) &&!(type == Long.class && value instanceof Integer) &&!(type == Double.class && value instanceof Float)) {
+        if (!type.isInstance(value) &&!(
+                (type == Long.class || type == Integer.class || type == Double.class || type == Float.class)
+                        && value instanceof Number)) {
             return defaultValue;
         }
 
-        if (type == Long.class && value instanceof Integer) {
-            return type.cast(((Integer) value).longValue());
-        }
-
-        if (type == Double.class && value instanceof Float) {
-            return type.cast(((Float) value).doubleValue());
-        }
-
-        return type.cast(value);
+        return switch (value) {
+            case Number number when type == Long.class ->  type.cast(number.longValue());
+            case Number number when type == Integer.class -> type.cast(number.intValue());
+            case Number number when type == Double.class -> type.cast(number.doubleValue());
+            case Number number when type == Float.class -> type.cast(number.floatValue());
+            default -> type.cast(value);
+        };
     }
 
     private void loadConfig() {
