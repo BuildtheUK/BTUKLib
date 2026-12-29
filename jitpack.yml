@@ -1,4 +1,7 @@
 jdk:
   - openjdk25
+before_install:
+  - sdk install maven 3.9.11
+  - sdk use maven 3.9.11
 install:
   - mvn install -Dmaven.javadoc.skip=true -DskipTests
