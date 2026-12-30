@@ -1,5 +1,6 @@
 package org.btuk.minecraft.misc;
 
+import lombok.extern.java.Log;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
@@ -10,6 +11,7 @@ import java.util.HashSet;
 /**
  * A collection of static utils related to the Minecraft Player
  */
+@Log
 public class PlayerUtils {
 
     /** A list of items which cannot be overridden when given a player an item */
@@ -105,5 +107,21 @@ public class PlayerUtils {
 
         // No slot could be found, return -1.
         return -1;
+    }
+
+    /**
+     * Removes a given item from a given slot of a given player, if it exists,
+     * and silently performs no action if the given item does not exist in the given hotbar slot.
+     * @param player Player to remove the item from
+     * @param slot Slot to remove the item from (1-42)
+     * @param itemStack The item to remove
+     */
+    public static void removeItemFromPlayerSlot(Player player, int slot, ItemStack itemStack) {
+        ItemStack item = player.getInventory().getItem(slot-1);
+
+        if (item != null && item.equals(itemStack)) {
+            player.getInventory().setItem(slot-1, null);
+            log.info("Removed item from player " + player.getName());
+        }
     }
 }
