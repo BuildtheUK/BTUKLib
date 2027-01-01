@@ -16,6 +16,14 @@ public final class ItemUtils {
 
     }
 
+    /**
+     * Creates an item stack from the parameters
+     * @param material The material
+     * @param amount The amount of the item
+     * @param displayName The name of the item
+     * @param loreString The lore of the item
+     * @return A reference to the item stack created for the given parameters
+     */
     public static ItemStack createItem(Material material, int amount, Component displayName, Component... loreString) {
         ItemStack item = ItemStack.of(material.isItem() ? material : Material.STRUCTURE_VOID);
         item.setAmount(amount);
